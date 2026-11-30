@@ -17,4 +17,22 @@ public class GradeCalculator {
         }
         return weightedSum / weightUsed;
     }
+
+    public static Double neededAverage(Course course, double target) {
+        double totalWeight = 0;
+        double knownPart = 0;
+        double upcomingPart = 0;
+        for (Category category : course.getCategories()) {
+            int size = category.getAssignments().size();
+            if (size > 0) {
+                totalWeight += category.getWeight();
+                knownPart += category.getWeight() * category.sumOfScores() / size;
+                upcomingPart += category.getWeight() * category.upcomingCount() / size;
+            }
+        }
+        if (upcomingPart == 0) {
+            return null;
+        }
+        return (target * totalWeight - knownPart) / upcomingPart;
+    }
 }

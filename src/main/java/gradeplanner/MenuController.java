@@ -18,12 +18,13 @@ public class MenuController {
         boolean running = true;
         while (running) {
             printMenu();
-            int choice = readInt("Choose an option", 1, 4);
+            int choice = readInt("Choose an option", 1, 5);
             switch (choice) {
                 case 1 -> addCourse();
                 case 2 -> addAssignment();
                 case 3 -> showCurrentGrades();
-                case 4 -> running = false;
+                case 4 -> showTargetGrade();
+                case 5 -> running = false;
             }
         }
         System.out.println("Exited.");
@@ -32,8 +33,9 @@ public class MenuController {
     private void printMenu() {
         System.out.println("1. Add a course");
         System.out.println("2. Add an assignment");
-        System.out.println("3. View Current Grades");
-        System.out.println("4. Exit");
+        System.out.println("3. View current grades");
+        System.out.println("4. Target grade calculator");
+        System.out.println("5. Exit");
     }
 
     private void addCourse() {
@@ -81,6 +83,25 @@ public class MenuController {
             } else {
                 System.out.printf("%s - %.2f\n", course.getName(), grade);
             }
+        }
+    }
+
+    private void showTargetGrade() {
+        Course course = pickCourse();
+        if (course == null) {
+            return;
+        }
+        double target = readDouble("Target grade as a percent", 0, 100);
+        Double needed = GradeCalculator.neededAverage(course, target);
+
+        if (needed == null) {
+            System.out.println("There is no upcoming work in this course, so nothing left can change your grade.");
+        } else if (needed <= 0) {
+            System.out.println("You have already locked in this target, even with zeros on all remaining work.");
+        } else if (needed > 100) {
+            System.out.printf("Out of reach. You would need %.2f%% on average, which is above 100.\n", needed);
+        } else {
+            System.out.printf("You need an average of %.2f%% on the remaining work.\n", needed);
         }
     }
 

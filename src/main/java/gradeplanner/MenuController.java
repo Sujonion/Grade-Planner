@@ -15,15 +15,23 @@ public class MenuController {
     public void run() {
         boolean running = true;
         while (running) {
-            System.out.println("\n1. Add a course\n2. Add an assignment\n3. Exit");
-            int choice = readInt("Choose an option", 1, 3);
+            printMenu();
+            int choice = readInt("Choose an option", 1, 4);
             switch (choice) {
                 case 1 -> addCourse();
                 case 2 -> addAssignment();
-                case 3 -> running = false;
+                case 3 -> showCurrentGrades();
+                case 4 -> running = false;
             }
         }
         System.out.println("Goodbye.");
+    }
+
+    private void printMenu() {
+        System.out.println("1. Add a course");
+        System.out.println("2. Add an assignment");
+        System.out.println("3. View Current Grades");
+        System.out.println("4. Exit");
     }
 
     private void addCourse() {
@@ -55,6 +63,21 @@ public class MenuController {
         }
         category.addAssignment(new Assignment(name, score));
         System.out.println("Added " + name + ".");
+    }
+
+    private void showCurrentGrades() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses yet.");
+            return;
+        }
+        for (Course course : courses) {
+            Double grade = GradeCalculator.currentGrade(course);
+            if (grade == null) {
+                System.out.println(course.getName() + " - no graded work yet");
+            } else {
+                System.out.printf("%s - %.2f\n", course.getName(), grade);
+            }
+        }
     }
 
     private Course pickCourse() {
@@ -97,7 +120,7 @@ public class MenuController {
                 if (value >= min && value <= max) {
                     return value;
                 }
-                System.out.printf("Enter a number between %.2f and %.2f.%n", min, max);
+                System.out.printf("Enter a number between %.2f and %.2f.\n", min, max);
             } catch (NumberFormatException e) {
                 System.out.println("That is not a number.");
             }

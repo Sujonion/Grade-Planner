@@ -2,6 +2,7 @@ package gradeplanner;
 
 import java.util.List;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class MenuController {
 
@@ -18,14 +19,15 @@ public class MenuController {
         boolean running = true;
         while (running) {
             printMenu();
-            int choice = readInt("Choose an option", 1, 6);
+            int choice = readInt("Choose an option", 1, 7);
             switch (choice) {
                 case 1 -> addCourse();
                 case 2 -> addAssignment();
                 case 3 -> showCurrentGrades();
                 case 4 -> showTargetGrade();
                 case 5 -> showRanking();
-                case 6 -> running = false;
+                case 6 -> showWhatIf();
+                case 7 -> running = false;
             }
         }
         System.out.println("Exited.");
@@ -37,7 +39,8 @@ public class MenuController {
         System.out.println("3. View current grades");
         System.out.println("4. Target grade calculator");
         System.out.println("5. Rank upcoming assignments");
-        System.out.println("6. Exit");
+        System.out.println("6. What-if mode");
+        System.out.println("7. Exit");
     }
 
     private void addCourse() {
@@ -130,6 +133,40 @@ public class MenuController {
             GradeCalculator.RankedAssignment item = ranked.get(i);
             System.out.printf("%d. %s (%s) can move your final grade by up to %.2f points\n",
                     i + 1, item.assignmentName(), item.categoryName(), item.impact());
+        }
+    }
+
+    private void showWhatIf() {
+        Course course = pickCourse();
+        if (course == null) {
+            return;
+        }
+
+        List<Assignment> upcoming = new ArrayList<>();
+        for (int i = 0; i < course.getCategories().size(); i++) {
+            Category category = course.getCategories().get(i);
+            for (int j = 0; j < category.getAssignments().size(); j++) {
+                if (!category.getAssignments().get(j).isCompleted()) {
+                    upcoming.add(category.getAssignments().get(j));
+                }
+            }
+        }
+        if (upcoming.isEmpty()) {
+            System.out.println("No upcoming assignments to test.");
+            return;
+        }
+        for (int i = 0; i < upcoming.size(); i++) {
+            System.out.println((i + 1) + ". " + upcoming.get(i).getName());
+        }
+        Assignment chosen = upcoming.get(readInt("Pick an assignment", 1, upcoming.size()) - 1);
+        double score = readDouble("Hypothetical score as a percent from 0 to 100", 0, 100);
+
+        Double before = GradeCalculator.currentGrade(course);
+        Double after = GradeCalculator.whatIfGrade(course, chosen, score);
+        if (before == null) {
+            System.out.printf("With that score your grade would be %.2f%%\n", after);
+        } else {
+            System.out.printf("Your grade would go from %.2f%% to %.2f%%\n", before, after);
         }
     }
 

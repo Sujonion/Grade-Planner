@@ -65,4 +65,22 @@ public class GradeCalculator {
         ranked.sort((a, b) -> Double.compare(b.impact(), a.impact()));
         return ranked;
     }
+
+    public static Double whatIfGrade(Course course, Assignment target, double hypotheticalScore) {
+        Course copy = new Course(course.getName());
+        for (int i = 0; i < course.getCategories().size(); i++) {
+            Category original = course.getCategories().get(i);
+            Category replica = new Category(original.getName(), original.getWeight());
+            for (int j = 0; j < original.getAssignments().size(); j++) {
+                Assignment assignment = original.getAssignments().get(j);
+                if (assignment == target) {
+                    replica.addAssignment(new Assignment(assignment.getName(), hypotheticalScore));
+                } else {
+                    replica.addAssignment(assignment);
+                }
+            }
+            copy.addCategory(replica);
+        }
+        return currentGrade(copy);
+    }
 }

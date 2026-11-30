@@ -15,3 +15,15 @@ Add each course with its grading categories and weights, then enter your scores.
 - Maven for builds and dependencies
 - Local courses.json file for storage, with no database or external APIs
 - Git, GitHub, and IntelliJ IDEA
+- Maven for builds and dependencies through the Maven wrapper
+
+## Setup
+You only need a JDK (version 17 or newer) installed. Maven downloads itself through the included wrapper.
+
+```
+git clone https://github.com/Sujonion/Grade-Planner.git
+cd Grade-Planner
+./mvnw compile exec:java
+```
+
+On Windows, use `mvnw.cmd compile exec:java` instead. The first run downloads Maven and Gson, so it needs an internet connection. After that, a menu appears and you type the number of an option. Your data saves to courses.json in the folder you run from.

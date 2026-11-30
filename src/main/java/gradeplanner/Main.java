@@ -1,10 +1,9 @@
 package gradeplanner;
 
-import java.util.ArrayList;
-
 public class Main {
     public static void main(String[] args) {
-        MenuController menu = new MenuController(new ArrayList<>());
+        StorageManager storage = new StorageManager();
+        MenuController menu = new MenuController(storage.load(), storage);
         menu.run();
     }
 }

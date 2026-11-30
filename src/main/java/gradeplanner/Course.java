@@ -5,8 +5,8 @@ import java.util.List;
 
 public class Course {
 
-    private final String name;
-    private final List<Category> categories = new ArrayList<>();
+    private String name;
+    private List<Category> categories = new ArrayList<>();
 
     public Course(String name) {
         this.name = name;

@@ -5,9 +5,9 @@ import java.util.List;
 
 public class Category {
 
-    private final String name;
-    private final double weight;
-    private final List<Assignment> assignments = new ArrayList<>();
+    private String name;
+    private double weight;
+    private List<Assignment> assignments = new ArrayList<>();
 
     public Category(String name, double weight) {
         this.name = name;

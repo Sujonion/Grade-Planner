@@ -6,10 +6,12 @@ import java.util.Scanner;
 public class MenuController {
 
     private final List<Course> courses;
+    private final StorageManager storage;
     private final Scanner scanner = new Scanner(System.in);
 
-    public MenuController(List<Course> courses) {
+    public MenuController(List<Course> courses, StorageManager storage) {
         this.courses = courses;
+        this.storage = storage;
     }
 
     public void run() {
@@ -24,7 +26,7 @@ public class MenuController {
                 case 4 -> running = false;
             }
         }
-        System.out.println("Goodbye.");
+        System.out.println("Exited.");
     }
 
     private void printMenu() {
@@ -46,6 +48,7 @@ public class MenuController {
             remaining = remaining - weight;
         }
         courses.add(course);
+        storage.save(courses);
         System.out.println("Added " + name + ".");
     }
 
@@ -62,6 +65,7 @@ public class MenuController {
             score = readDouble("Score as a percent from 0 to 100", 0, 100);
         }
         category.addAssignment(new Assignment(name, score));
+        storage.save(courses);
         System.out.println("Added " + name + ".");
     }
 

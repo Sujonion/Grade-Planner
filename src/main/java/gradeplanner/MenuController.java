@@ -15,11 +15,12 @@ public class MenuController {
     public void run() {
         boolean running = true;
         while (running) {
-            System.out.println("\n1. Add a course\n2. Exit");
-            int choice = readInt("Choose an option", 1, 2);
+            System.out.println("\n1. Add a course\n2. Add an assignment\n3. Exit");
+            int choice = readInt("Choose an option", 1, 3);
             switch (choice) {
                 case 1 -> addCourse();
-                case 2 -> running = false;
+                case 2 -> addAssignment();
+                case 3 -> running = false;
             }
         }
         System.out.println("Goodbye.");
@@ -38,6 +39,43 @@ public class MenuController {
         }
         courses.add(course);
         System.out.println("Added " + name + ".");
+    }
+
+    private void addAssignment() {
+        Course course = pickCourse();
+        if (course == null) {
+            return;
+        }
+        Category category = pickCategory(course);
+        String name = readString("Assignment name");
+        // A null score marks the assignment as upcoming instead of graded
+        Double score = null;
+        if (readYesNo("Has it been graded already")) {
+            score = readDouble("Score as a percent from 0 to 100", 0, 100);
+        }
+        category.addAssignment(new Assignment(name, score));
+        System.out.println("Added " + name + ".");
+    }
+
+    private Course pickCourse() {
+        if (courses.isEmpty()) {
+            System.out.println("No courses yet.");
+            return null;
+        }
+        for (int i = 0; i < courses.size(); i++) {
+            System.out.println((i + 1) + ". " + courses.get(i).getName());
+        }
+        int choice = readInt("Pick a course", 1, courses.size());
+        return courses.get(choice - 1);
+    }
+
+    private Category pickCategory(Course course) {
+        for (int i = 0; i < course.getCategories().size(); i++) {
+            Category category = course.getCategories().get(i);
+            System.out.println((i + 1) + ". " + category.getName());
+        }
+        int choice = readInt("Pick a category", 1, course.getCategories().size());
+        return course.getCategories().get(choice - 1);
     }
 
     private String readString(String prompt) {

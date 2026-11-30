@@ -1,5 +1,8 @@
 package gradeplanner;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GradeCalculator {
 
     public static Double currentGrade(Course course) {
@@ -34,5 +37,32 @@ public class GradeCalculator {
             return null;
         }
         return (target * totalWeight - knownPart) / upcomingPart;
+    }
+
+    public record RankedAssignment(String assignmentName, String categoryName, double impact) {}
+
+    public static List<RankedAssignment> rankUpcoming(Course course) {
+        double totalWeight = 0;
+        for (int i = 0; i < course.getCategories().size(); i++) {
+            Category category = course.getCategories().get(i);
+            if (!category.getAssignments().isEmpty()) {
+                totalWeight += category.getWeight();
+            }
+        }
+
+        List<RankedAssignment> ranked = new ArrayList<>();
+        for (int i = 0; i < course.getCategories().size(); i++) {
+            Category category = course.getCategories().get(i);
+            int size = category.getAssignments().size();
+            for (int j = 0; j < size; j++) {
+                Assignment assignment = category.getAssignments().get(j);
+                if (!assignment.isCompleted()) {
+                    double impact = category.getWeight() / size / totalWeight * 100;
+                    ranked.add(new RankedAssignment(assignment.getName(), category.getName(), impact));
+                }
+            }
+        }
+        ranked.sort((a, b) -> Double.compare(b.impact(), a.impact()));
+        return ranked;
     }
 }

@@ -18,13 +18,14 @@ public class MenuController {
         boolean running = true;
         while (running) {
             printMenu();
-            int choice = readInt("Choose an option", 1, 5);
+            int choice = readInt("Choose an option", 1, 6);
             switch (choice) {
                 case 1 -> addCourse();
                 case 2 -> addAssignment();
                 case 3 -> showCurrentGrades();
                 case 4 -> showTargetGrade();
-                case 5 -> running = false;
+                case 5 -> showRanking();
+                case 6 -> running = false;
             }
         }
         System.out.println("Exited.");
@@ -35,7 +36,8 @@ public class MenuController {
         System.out.println("2. Add an assignment");
         System.out.println("3. View current grades");
         System.out.println("4. Target grade calculator");
-        System.out.println("5. Exit");
+        System.out.println("5. Rank upcoming assignments");
+        System.out.println("6. Exit");
     }
 
     private void addCourse() {
@@ -96,12 +98,38 @@ public class MenuController {
 
         if (needed == null) {
             System.out.println("There is no upcoming work in this course, so nothing left can change your grade.");
-        } else if (needed <= 0) {
+            return;
+        }
+        if (needed <= 0) {
             System.out.println("You have already locked in this target, even with zeros on all remaining work.");
         } else if (needed > 100) {
             System.out.printf("Out of reach. You would need %.2f%% on average, which is above 100.\n", needed);
         } else {
             System.out.printf("You need an average of %.2f%% on the remaining work.\n", needed);
+        }
+        System.out.println("Most important upcoming work");
+        printRanking(course, 3);
+    }
+
+    private void showRanking() {
+        Course course = pickCourse();
+        if (course == null) {
+            return;
+        }
+        printRanking(course, Integer.MAX_VALUE);
+    }
+
+    private void printRanking(Course course, int limit) {
+        List<GradeCalculator.RankedAssignment> ranked = GradeCalculator.rankUpcoming(course);
+        if (ranked.isEmpty()) {
+            System.out.println("No upcoming assignments.");
+            return;
+        }
+        int shown = Math.min(limit, ranked.size());
+        for (int i = 0; i < shown; i++) {
+            GradeCalculator.RankedAssignment item = ranked.get(i);
+            System.out.printf("%d. %s (%s) can move your final grade by up to %.2f points\n",
+                    i + 1, item.assignmentName(), item.categoryName(), item.impact());
         }
     }
 

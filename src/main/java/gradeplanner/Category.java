@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Category {
 
+    // not final because gson needs to load the courses
     private String name;
     private double weight;
     private List<Assignment> assignments = new ArrayList<>();
@@ -17,23 +18,21 @@ public class Category {
     public String getName() {
         return name;
     }
-
     public double getWeight() {
         return weight;
     }
-
     public List<Assignment> getAssignments() {
         return assignments;
     }
-
     public void addAssignment(Assignment assignment) {
         assignments.add(assignment);
     }
 
+    // counting and summing methods are here so GradeCalculator can be purely grade calculations
     public int gradedCount() {
         int count = 0;
-        for (Assignment ass : assignments) {
-            if (ass.isCompleted()) {
+        for (Assignment assignment : assignments) {
+            if (assignment.isCompleted()) {
                 count++;
             }
         }
@@ -44,11 +43,12 @@ public class Category {
         return assignments.size() - gradedCount();
     }
 
+    // only graded assignments are added
     public double sumOfScores() {
         double total = 0;
-        for (Assignment ass : assignments) {
-            if (ass.isCompleted()) {
-                total += ass.getScore();
+        for (Assignment assignment : assignments) {
+            if (assignment.isCompleted()) {
+                total += assignment.getScore();
             }
         }
         return total;

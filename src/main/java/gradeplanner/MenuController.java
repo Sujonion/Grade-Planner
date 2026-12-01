@@ -10,6 +10,7 @@ public class MenuController {
     private final StorageManager storage;
     private final Scanner scanner = new Scanner(System.in);
 
+    // passing a list and the storage in the constructor makes the class more simple
     public MenuController(List<Course> courses, StorageManager storage) {
         this.courses = courses;
         this.storage = storage;
@@ -34,6 +35,7 @@ public class MenuController {
     }
 
     private void printMenu() {
+        System.out.println();
         System.out.println("1. Add a course");
         System.out.println("2. Add an assignment");
         System.out.println("3. View current grades");
@@ -46,15 +48,18 @@ public class MenuController {
     private void addCourse() {
         String name = readString("Course name");
         Course course = new Course(name);
+        // weights are added until they use up exactly 100 percent so invalid courses can't be made
         double remaining = 100;
         while (remaining > 0.0001) {
             System.out.printf("Weight left to assign is %.2f percent\n", remaining);
             String categoryName = readString("Category name");
+            // the small added amount is to stop floating point leftovers from blocking the last category
             double weight = readDouble("Weight in percent", 0.01, remaining + 0.0001);
             course.addCategory(new Category(categoryName, weight));
             remaining = remaining - weight;
         }
         courses.add(course);
+        // saving right after every change keeps the program from losing work and data
         storage.save(courses);
         System.out.println("Added " + name + ".");
     }
@@ -66,7 +71,8 @@ public class MenuController {
         }
         Category category = pickCategory(course);
         String name = readString("Assignment name");
-        // A null score marks the assignment as upcoming instead of graded
+
+        // the null score marks the assignment as upcoming and not graded
         Double score = null;
         if (readYesNo("Has it been graded already")) {
             score = readDouble("Score as a percent from 0 to 100", 0, 100);
@@ -86,7 +92,7 @@ public class MenuController {
             if (grade == null) {
                 System.out.println(course.getName() + " - no graded work yet");
             } else {
-                System.out.printf("%s - %.2f\n", course.getName(), grade);
+                System.out.printf("%s - %.2f%%\n", course.getName(), grade);
             }
         }
     }
@@ -99,10 +105,13 @@ public class MenuController {
         double target = readDouble("Target grade as a percent", 0, 100);
         Double needed = GradeCalculator.neededAverage(course, target);
 
+        // exits it early so nothing is printed when there is nothing to print
         if (needed == null) {
             System.out.println("There is no upcoming work in this course, so nothing left can change your grade.");
             return;
         }
+        // these messages cover what the student wants to know
+        // whether the target is safe, impossible, or reachable
         if (needed <= 0) {
             System.out.println("You have already locked in this target, even with zeros on all remaining work.");
         } else if (needed > 100) {
@@ -122,6 +131,7 @@ public class MenuController {
         printRanking(course, Integer.MAX_VALUE);
     }
 
+    // the limit lets the target calculator show only the top few while the ranking menu shows all of them
     private void printRanking(Course course, int limit) {
         List<GradeCalculator.RankedAssignment> ranked = GradeCalculator.rankUpcoming(course);
         if (ranked.isEmpty()) {
@@ -142,12 +152,12 @@ public class MenuController {
             return;
         }
 
+        // add all the ungraded assignments into a list
         List<Assignment> upcoming = new ArrayList<>();
-        for (int i = 0; i < course.getCategories().size(); i++) {
-            Category category = course.getCategories().get(i);
-            for (int j = 0; j < category.getAssignments().size(); j++) {
-                if (!category.getAssignments().get(j).isCompleted()) {
-                    upcoming.add(category.getAssignments().get(j));
+        for (Category category : course.getCategories()) {
+            for (Assignment assignment : category.getAssignments()) {
+                if (!assignment.isCompleted()) {
+                    upcoming.add(assignment);
                 }
             }
         }
@@ -161,6 +171,7 @@ public class MenuController {
         Assignment chosen = upcoming.get(readInt("Pick an assignment", 1, upcoming.size()) - 1);
         double score = readDouble("Hypothetical score as a percent from 0 to 100", 0, 100);
 
+        // no save call to keep the what-if from changing real data
         Double before = GradeCalculator.currentGrade(course);
         Double after = GradeCalculator.whatIfGrade(course, chosen, score);
         if (before == null) {
@@ -191,6 +202,8 @@ public class MenuController {
         return course.getCategories().get(choice - 1);
     }
 
+    // read helpers
+    // they loop until it gets a valid input so the rest of the program only has to deal with valid values
     private String readString(String prompt) {
         while (true) {
             System.out.print(prompt + " > ");

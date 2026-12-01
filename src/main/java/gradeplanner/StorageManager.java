@@ -15,8 +15,10 @@ import java.util.List;
 
 public class StorageManager {
     private static final Path SAVE_FILE = Path.of("courses.json");
+    // pretty printing is to make the gson easy to read and debug
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
+    // a missing/unreadable file makes the program use an empty list instead of crashing
     public List<Course> load() {
         if (!Files.exists(SAVE_FILE)) {
             return new ArrayList<>();
@@ -24,6 +26,7 @@ public class StorageManager {
         try (Reader reader = Files.newBufferedReader(SAVE_FILE)) {
             Type listType = new TypeToken<List<Course>>() {}.getType();
             List<Course> loaded = gson.fromJson(reader, listType);
+            // empty files return null instead of an empty list
             if (loaded == null) {
                 return new ArrayList<>();
             }
